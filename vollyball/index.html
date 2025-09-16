@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스코어보드 (송출용)</title>
+    <link rel="stylesheet" href="display.css"> 
+</head>
+<body>
+    <div class="container">
+        <div class="display-board">
+            <h2 id="tournament-name-display">대회 이름</h2>
+            <div class="main-score-area">
+                <div class="team-display">
+                    <h1 id="teamA-name-display">Home</h1>
+                    <p id="teamA-point-display" class="display-point">0</p>
+                    <div class="display-timeout-indicators">
+                        <div id="display-teamA-timeout-1" class="timeout-circle"></div>
+                        <div id="display-teamA-timeout-2" class="timeout-circle"></div>
+                    </div>
+                </div>
+                <div class="center-display">
+                    <div id="set-score-display" class="display-set-score">0 - 0</div>
+                </div>
+                <div class="team-display">
+                    <h1 id="teamB-name-display">Away</h1>
+                    <p id="teamB-point-display" class="display-point">0</p>
+                    <div class="display-timeout-indicators">
+                        <div id="display-teamB-timeout-1" class="timeout-circle"></div>
+                        <div id="display-teamB-timeout-2" class="timeout-circle"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="serve-indicator-a" class="serve-indicator"></div>
+            <div id="serve-indicator-b" class="serve-indicator"></div>
+        </div>
+    </div>
+    <script src="display.js"></script> 
+</body>
+</html>

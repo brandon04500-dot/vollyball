@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>심판용 스코어보드 관리</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ffd700;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .control-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .control-section h2 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 140px;
+            min-height: 48px;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e68900;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .team-score {
+            text-align: center;
+            flex: 1;
+        }
+
+        .team-score h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #ffd700;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .team-score h3:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #ffd700;
+            transform: scale(1.05);
+        }
+
+        .team-score .score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .timeout-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .timeout-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #333;
+            border: 2px solid #666;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            padding: 0;
+            margin: 0;
+        }
+
+        .timeout-dot:hover {
+            background: #555;
+            border-color: #888;
+        }
+
+        .timeout-dot.used {
+            background: #ff4444;
+            border-color: #ff4444;
+        }
+
+        .timeout-dot.used:hover {
+            background: #ff6666;
+            border-color: #ff6666;
+        }
+
+        .set-score-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .team-set-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .team-set-control h3 {
+            color: #ffd700;
+            font-size: 1.2em;
+            margin: 0;
+        }
+
+        .set-score-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .set-score-display {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .set-score-separator {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .center-info {
+            text-align: center;
+            margin: 0 20px;
+        }
+
+        .tournament-info {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 15px;
+            padding: 8px 16px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tournament-info:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: scale(1.02);
+        }
+
+        .set-score {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .serve-info {
+            font-size: 1.2em;
+            color: #00ff00;
+        }
+
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+
+        .status.error {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+
+
+        .control-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .team-controls {
+            text-align: center;
+        }
+
+        .team-controls h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .score-controls, .set-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .center-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .timeout-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-large {
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .btn-score {
+            background: #4CAF50;
+            color: white;
+            font-size: 24px;
+            padding: 20px;
+        }
+
+        .btn-score:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .btn-foul {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-score-up, .btn-score-down {
+            background: #333;
+            color: white;
+            border: 2px solid #555;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 50px;
+        }
+
+        .btn-score-up:hover, .btn-score-down:hover {
+            background: #555;
+        }
+
+        .btn-set-up, .btn-set-down {
+            background: #333;
+            color: #ff4444;
+            border: 2px solid #ff4444;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 50px;
+        }
+
+        .btn-set-up:hover, .btn-set-down:hover {
+            background: #ff4444;
+            color: white;
+        }
+
+
+        .btn-reset {
+            background: #333;
+            color: white;
+            border: 3px solid #ff4444;
+            font-size: 16px;
+            font-weight: bold;
+            min-height: 50px;
+        }
+
+        .btn-reset:hover {
+            background: #ff4444;
+        }
+
+        .btn-court-change {
+            background: #FF9800;
+            color: white;
+            border: 2px solid #F57C00;
+            font-size: 14px;
+            font-weight: bold;
+            min-height: 40px;
+        }
+
+        .btn-court-change:hover {
+            background: #F57C00;
+        }
+
+        .btn-serve-switch {
+            background: #2196F3;
+            color: white;
+            border: 2px solid #1976D2;
+            font-size: 14px;
+            font-weight: bold;
+            min-height: 40px;
+        }
+
+        .btn-serve-switch:hover {
+            background: #1976D2;
+        }
+
+        .btn-foul:hover {
+            background: #da190b;
+            transform: scale(1.05);
+        }
+
+        .set-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+
+
+
+
+
+
+
+
+
+
+        @media (max-width: 768px) {
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                flex: none;
+            }
+            
+            .score-display {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .center-info {
+                margin: 0;
+            }
+        }
+
+        /* 모달 스타일 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #2c3e50;
+            margin: 5% auto;
+            padding: 0;
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #2c3e50;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .close {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-body .form-group {
+            margin-bottom: 20px;
+        }
+
+        .modal-body label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ecf0f1;
+            font-weight: bold;
+        }
+
+        .modal-body input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #34495e;
+            border-radius: 6px;
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .modal-body input:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            background-color: #34495e;
+            border-radius: 0 0 8px 8px;
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .modal-footer .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .modal-footer .btn-primary {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .modal-footer .btn-primary:hover {
+            background-color: #2ecc71;
+        }
+
+        .modal-footer .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .modal-footer .btn-secondary:hover {
+            background-color: #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏐 심판용 배구 스코어보드</h1>
+        
+
+        <!-- 현재 스코어 표시 -->
+        <div class="control-section">
+            <h2>현재 스코어</h2>
+            <div class="score-display">
+                <div class="team-score">
+                    <h3 id="current-team-a">Home</h3>
+                    <div class="score" id="current-score-a">0</div>
+                    <div class="timeout-indicators" id="current-timeout-a">
+                        <div class="timeout-dot"></div>
+                        <div class="timeout-dot"></div>
+                    </div>
+                </div>
+                <div class="center-info">
+                    <div class="tournament-info" id="current-tournament">대회 이름</div>
+                    <div class="set-score" id="current-set-score">0 - 0</div>
+                    <div class="serve-info" id="current-serve">서브: 팀 A</div>
+                </div>
+                <div class="team-score">
+                    <h3 id="current-team-b">Away</h3>
+                    <div class="score" id="current-score-b">0</div>
+                    <div class="timeout-indicators" id="current-timeout-b">
+                        <div class="timeout-dot"></div>
+                        <div class="timeout-dot"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 간결한 컨트롤 패널 -->
+        <div class="control-panel">
+            <!-- 팀 A 컨트롤 -->
+            <div class="team-controls team-a">
+                <h3>점수</h3>
+                <div class="score-controls">
+                    <button class="btn btn-score-up" onclick="quickScore('A', 1)">▲</button>
+                    <button class="btn btn-score-down" onclick="quickScore('A', -1)">▼</button>
+                </div>
+                
+                <h3>세트</h3>
+                <div class="set-controls">
+                    <button class="btn btn-set-up" onclick="updateSetScore('A', 1)">▲</button>
+                    <button class="btn btn-set-down" onclick="updateSetScore('A', -1)">▼</button>
+                </div>
+                
+                <h3>작전타임</h3>
+                <div class="timeout-indicators">
+                    <button class="timeout-dot" id="team-a-timeout-1" onclick="toggleTimeout('A')"></button>
+                    <button class="timeout-dot" id="team-a-timeout-2" onclick="toggleTimeout('A')"></button>
+                </div>
+            </div>
+            
+            <!-- 중앙 컨트롤 -->
+            <div class="center-controls">
+                <button class="btn btn-reset" onclick="resetCurrentScore()">점수초기화</button>
+                <button class="btn btn-court-change" onclick="changeCourt()">코트체인지</button>
+            </div>
+            
+            <!-- 팀 B 컨트롤 -->
+            <div class="team-controls team-b">
+                <h3>점수</h3>
+                <div class="score-controls">
+                    <button class="btn btn-score-up" onclick="quickScore('B', 1)">▲</button>
+                    <button class="btn btn-score-down" onclick="quickScore('B', -1)">▼</button>
+                </div>
+                
+                <h3>세트</h3>
+                <div class="set-controls">
+                    <button class="btn btn-set-up" onclick="updateSetScore('B', 1)">▲</button>
+                    <button class="btn btn-set-down" onclick="updateSetScore('B', -1)">▼</button>
+                </div>
+                
+                <h3>작전타임</h3>
+                <div class="timeout-indicators">
+                    <button class="timeout-dot" id="team-b-timeout-1" onclick="toggleTimeout('B')"></button>
+                    <button class="timeout-dot" id="team-b-timeout-2" onclick="toggleTimeout('B')"></button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 전체 초기화 -->
+        <div class="control-section">
+            <h2>🔄 전체 초기화</h2>
+            <div class="button-group">
+                <button class="btn btn-danger" onclick="openSetupModal()">전체 초기화</button>
+            </div>
+        </div>
+
+
+        <div id="status" class="status" style="display: none;"></div>
+    </div>
+
+    <!-- 설정 모달 -->
+    <div id="setupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏆 대회 정보 설정</h2>
+                <span class="close" onclick="closeSetupModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="modal-tournament-name">대회 이름:</label>
+                    <input type="text" id="modal-tournament-name" placeholder="대회 이름을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label for="modal-team-a-name">홈팀 이름:</label>
+                    <input type="text" id="modal-team-a-name" placeholder="홈팀 이름을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label for="modal-team-b-name">어웨이팀 이름:</label>
+                    <input type="text" id="modal-team-b-name" placeholder="어웨이팀 이름을 입력하세요">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveSetup()">설정 저장</button>
+                <button class="btn btn-secondary" onclick="closeSetupModal()">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 수정 모달 -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="editModalTitle">정보 수정</h2>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label id="editModalLabel">항목:</label>
+                    <input type="text" id="editModalInput" placeholder="수정할 내용을 입력하세요">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveEdit()">수정 확인</button>
+                <button class="btn btn-secondary" onclick="closeEditModal()">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 현재 스코어 데이터
+        let currentData = {
+            tournamentName: "대회 이름을 클릭하여 수정하세요",
+            teamA: { name: "Home", points: 0, timeouts: [false, false] },
+            teamB: { name: "Away", points: 0, timeouts: [false, false] },
+            setScore: [0, 0],
+            servingTeam: null,
+            currentSet: 1,
+            isPaused: false,
+            courtSwapped: false, // 코트 체인지 상태
+        };
+
+
+        // 데이터 초기화 함수
+        function initializeData() {
+            if (!currentData.currentSet) {
+                currentData.currentSet = 1;
+            }
+            if (!currentData.isPaused) {
+                currentData.isPaused = false;
+            }
+        }
+
+        // 페이지 로드 시 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCurrentData();
+            initializeData();
+            updateDisplay();
+            
+            // 인라인 편집 이벤트 리스너 설정
+            setupInlineEditListeners();
+            
+            
+            // Storage 변경 이벤트 리스너 추가
+            window.addEventListener('storage', function(event) {
+                if (event.key === 'volleyballScoreData' && event.newValue) {
+                    loadCurrentData();
+                    initializeData();
+                }
+            });
+            
+            // 1초마다 스코어 업데이트 (백업용)
+            setInterval(loadCurrentData, 1000);
+            
+        });
+
+
+        // 현재 데이터 로드
+        function loadCurrentData() {
+            const saved = localStorage.getItem('volleyballScoreData');
+            if (saved) {
+                try {
+                    const loadedData = JSON.parse(saved);
+                    // actionHistory가 없으면 빈 배열로 초기화
+                    if (!loadedData.actionHistory) {
+                        loadedData.actionHistory = [];
+                    }
+                    // 기타 필수 필드들 초기화
+                    if (!loadedData.currentSet) {
+                        loadedData.currentSet = 1;
+                    }
+                    if (!loadedData.isPaused) {
+                        loadedData.isPaused = false;
+                    }
+                    currentData = loadedData;
+                    updateDisplayOnly();
+                    
+                } catch (e) {
+                    console.error('데이터 로드 실패:', e);
+                }
+            }
+        }
+
+        // 디스플레이 업데이트
+        function updateDisplay() {
+            // 코트 체인지 상태에 따라 팀 위치 결정
+            const leftTeam = currentData.courtSwapped ? currentData.teamB : currentData.teamA;
+            const rightTeam = currentData.courtSwapped ? currentData.teamA : currentData.teamB;
+            const leftPoints = currentData.courtSwapped ? currentData.teamB.points : currentData.teamA.points;
+            const rightPoints = currentData.courtSwapped ? currentData.teamA.points : currentData.teamB.points;
+            const leftTimeouts = currentData.courtSwapped ? currentData.teamB.timeouts : currentData.teamA.timeouts;
+            const rightTimeouts = currentData.courtSwapped ? currentData.teamA.timeouts : currentData.teamB.timeouts;
+            
+            document.getElementById('current-team-a').textContent = leftTeam.name;
+            document.getElementById('current-team-b').textContent = rightTeam.name;
+            document.getElementById('current-tournament').textContent = currentData.tournamentName;
+            
+            const scoreAElement = document.getElementById('current-score-a');
+            const scoreBElement = document.getElementById('current-score-b');
+            const setScoreElement = document.getElementById('current-set-score');
+            const serveElement = document.getElementById('current-serve');
+            
+            if (scoreAElement) scoreAElement.textContent = leftPoints;
+            if (scoreBElement) scoreBElement.textContent = rightPoints;
+            if (setScoreElement) setScoreElement.textContent = `${currentData.setScore[0]} - ${currentData.setScore[1]}`;
+            
+            // 서브 표시 (서브권이 있을 때만)
+            if (serveElement) {
+                if (currentData.servingTeam) {
+                    const servingTeamName = currentData.servingTeam === 'A' ? currentData.teamA.name : currentData.teamB.name;
+                    serveElement.textContent = `서브: ${servingTeamName}`;
+                } else {
+                    serveElement.textContent = '서브: -';
+                }
+            }
+            
+            // 타임아웃 표시 업데이트 (코트 체인지 상태 반영)
+            updateTimeoutIndicators('A', leftTimeouts);
+            updateTimeoutIndicators('B', rightTimeouts);
+            updateControlTimeoutIndicators('A', currentData.teamA.timeouts);
+            updateControlTimeoutIndicators('B', currentData.teamB.timeouts);
+            
+            // 세트 정보 업데이트
+            
+            // 버튼 텍스트 업데이트
+            updateButtonTexts();
+            
+            // 클릭 이벤트 리스너 추가
+            setupInlineEditListeners();
+        }
+
+        // 타임아웃 인디케이터 업데이트
+        function updateTimeoutIndicators(team, timeouts) {
+            // team은 화면상의 위치 (A=왼쪽, B=오른쪽)
+            // timeouts는 이미 코트체인지 상태를 반영한 데이터
+            const indicatorId = `current-timeout-${team.toLowerCase()}`;
+            const dots = document.querySelectorAll(`#${indicatorId} .timeout-dot`);
+            
+            timeouts.forEach((isUsed, index) => {
+                if (dots[index]) {
+                    if (isUsed) {
+                        dots[index].classList.add('used');
+                    } else {
+                        dots[index].classList.remove('used');
+                    }
+                }
+            });
+        }
+
+        // 컨트롤 패널 타임아웃 인디케이터 업데이트
+        function updateControlTimeoutIndicators(team, timeouts) {
+            // team은 실제 팀 (A 또는 B)
+            // 코트체인지 상태를 고려하여 화면상의 위치 결정
+            let displayTeam = team;
+            if (currentData.courtSwapped) {
+                displayTeam = team === 'A' ? 'B' : 'A';
+            }
+            
+            timeouts.forEach((isUsed, index) => {
+                const dot = document.getElementById(`team-${displayTeam.toLowerCase()}-timeout-${index + 1}`);
+                if (dot) {
+                    if (isUsed) {
+                        dot.classList.add('used');
+                    } else {
+                        dot.classList.remove('used');
+                    }
+                }
+            });
+        }
+
+        // 버튼 텍스트 업데이트
+        function updateButtonTexts() {
+            // 빠른 득점 버튼들
+            const scoreButtons = document.querySelectorAll('.action-buttons.four-buttons button');
+            if (scoreButtons.length >= 4) {
+                scoreButtons[0].textContent = `${currentData.teamA.name} +1`;
+                scoreButtons[1].textContent = `${currentData.teamB.name} +1`;
+                scoreButtons[2].textContent = `${currentData.teamA.name} -1`;
+                scoreButtons[3].textContent = `${currentData.teamB.name} -1`;
+            }
+            
+            // 타임아웃 버튼들
+            const timeoutButtons = document.querySelectorAll('.action-buttons:not(.four-buttons) button');
+            if (timeoutButtons.length >= 2) {
+                timeoutButtons[0].textContent = `${currentData.teamA.name} 타임아웃`;
+                timeoutButtons[1].textContent = `${currentData.teamB.name} 타임아웃`;
+            }
+            
+            // 세트 관리 팀명 업데이트 (요소가 존재할 때만)
+            const teamASetName = document.getElementById('team-a-set-name');
+            const teamBSetName = document.getElementById('team-b-set-name');
+            if (teamASetName) {
+                teamASetName.textContent = currentData.teamA.name;
+            }
+            if (teamBSetName) {
+                teamBSetName.textContent = currentData.teamB.name;
+            }
+        }
+
+
+        // 빠른 득점/실수
+        function quickScore(team, change) {
+            // 코트 체인지 상태에 따라 실제 팀 결정
+            let actualTeam = team;
+            if (currentData.courtSwapped) {
+                actualTeam = team === 'A' ? 'B' : 'A';
+            }
+            
+            if (actualTeam === 'A') {
+                currentData.teamA.points = Math.max(0, currentData.teamA.points + change);
+            } else {
+                currentData.teamB.points = Math.max(0, currentData.teamB.points + change);
+            }
+
+            // 득점한 경우에만 서브권 설정 (서브권이 없거나 득점한 팀이 서브권을 가져감)
+            if (change > 0) {
+                currentData.servingTeam = actualTeam;
+            }
+
+            localStorage.setItem('volleyballScoreData', JSON.stringify(currentData));
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'volleyballScoreData',
+                newValue: JSON.stringify(currentData)
+            }));
+            
+            const teamName = actualTeam === 'A' ? currentData.teamA.name : currentData.teamB.name;
+
+            updateDisplayOnly();
+            showStatus(`${teamName} ${change > 0 ? '득점' : '실수'} (${change > 0 ? '+' : ''}${change})`, 'success');
+        }
+
+        // 현재 점수와 작전타임 초기화
+        function resetCurrentScore() {
+            if (confirm('현재 세트의 점수와 작전타임을 초기화하시겠습니까?\n(세트 점수는 유지됩니다)')) {
+                currentData.teamA.points = 0;
+                currentData.teamB.points = 0;
+                currentData.teamA.timeouts = [false, false];
+                currentData.teamB.timeouts = [false, false];
+                // 서브권 제거 (첫 득점 팀이 서브권을 가져가도록)
+                currentData.servingTeam = null;
+                
+                localStorage.setItem('volleyballScoreData', JSON.stringify(currentData));
+                window.dispatchEvent(new StorageEvent('storage', {
+                    key: 'volleyballScoreData',
+                    newValue: JSON.stringify(currentData)
+                }));
+                
+                updateDisplayOnly();
+                showStatus('현재 세트 점수와 작전타임이 초기화되었습니다. (서브권 제거)', 'success');
+            }
+        }
+
+        // 코트 체인지
+        function changeCourt() {
+            currentData.courtSwapped = !currentData.courtSwapped;
+            
+            // 세트 점수도 함께 바꿈
+            const tempSetScore = currentData.setScore[0];
+            currentData.setScore[0] = currentData.setScore[1];
+            currentData.setScore[1] = tempSetScore;
+            
+            localStorage.setItem('volleyballScoreData', JSON.stringify(currentData));
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'volleyballScoreData',
+                newValue: JSON.stringify(currentData)
+            }));
+            
+            updateDisplayOnly();
+            
+            const status = currentData.courtSwapped ? 
+                '코트, 세트점수가 체인지되었습니다.' : 
+                '코트, 세트점수가 원래대로 돌아왔습니다.';
+            showStatus(status, 'success');
+        }
+
+        // 세트 종료
+        function endSet() {
+            const winner = currentData.teamA.points > currentData.teamB.points ? 'A' : 'B';
+            const winnerScore = currentData.teamA.points > currentData.teamB.points ? currentData.teamA.points : currentData.teamB.points;
+            const loserScore = currentData.teamA.points > currentData.teamB.points ? currentData.teamB.points : currentData.teamA.points;
+            
+            if (winner === 'A') {
+                currentData.setScore[0]++;
+            } else {
+                currentData.setScore[1]++;
+            }
+            
+            const winnerName = winner === 'A' ? currentData.teamA.name : currentData.teamB.name;
+            
+            // 세트 승리 확인
+            if (currentData.setScore[0] >= 3 || currentData.setScore[1] >= 3) {
+                const matchWinner = currentData.setScore[0] >= 3 ? 'A' : 'B';
+                const matchWinnerName = matchWinner === 'A' ? currentData.teamA.name : currentData.teamB.name;
+                showStatus(`경기 종료! ${matchWinnerName} 승리!`, 'success');
+            }
+            
+            localStorage.setItem('volleyballScoreData', JSON.stringify(currentData));
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'volleyballScoreData',
+                newValue: JSON.stringify(currentData)
+            }));
+            
+            updateDisplayOnly();
+        }
+
+        // 세트 점수 업데이트
+        function updateSetScore(team, change) {
+            if (team === 'A') {
+                currentData.setScore[0] = Math.max(0, currentData.setScore[0] + change);
+            } else {
+                currentData.setScore[1] = Math.max(0, currentData.setScore[1] + change);
+            }
+
+            const teamName = team === 'A' ? currentData.teamA.name : currentData.teamB.name;
+
+            // 세트 승리 확인
+            if (currentData.setScore[0] >= 3 || currentData.setScore[1] >= 3) {
+                const matchWinner = currentData.setScore[0] >= 3 ? 'A' : 'B';
+                const matchWinnerName = matchWinner === 'A' ? currentData.teamA.name : currentData.teamB.name;
+                showStatus(`경기 종료! ${matchWinnerName} 승리!`, 'success');
+            }
+
+            localStorage.setItem('volleyballScoreData', JSON.stringify(currentData));
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'volleyballScoreData',
+                newValue: JSON.stringify(currentData)
+            }));
+            
+            updateDisplayOnly();
+            showStatus(`${teamName} 세트 점수 ${change > 0 ? '+' : ''}${change}`, 'success');
+        }
+
+
+
+        // 비상 리셋
+        // 설정 모달 열기
+        function openSetupModal() {
+            // 현재 데이터로 모달 입력 필드 채우기
+            document.getElementById('modal-tournament-name').value = currentData.tournamentName;
+            document.getElementById('modal-team-a-name').value = currentData.teamA.name;
+            document.getElementById('modal-team-b-name').value = currentData.teamB.name;
+            
+            // 모달 표시
+            document.getElementById('setupModal').style.display = 'block';
+        }
+
+        // 설정 모달 닫기
+        function closeSetupModal() {
+            document.getElementById('setupModal').style.display = 'none';
+        }
+
+        // 설정 저장 및 전체 초기화
+        function saveSetup() {
+            const tournamentName = document.getElementById('modal-tournament-name').value.trim();
+            const teamAName = document.getElementById('modal-team-a-name').value.trim();
+            const teamBName = document.getElementById('modal-team-b-name').value.trim();
+
+            if (!tournamentName || !teamAName || !teamBName) {
+                alert('모든 필드를 입력해주세요.');
+                return;
+            }
+
+            // 전체 데이터 초기화 및 새 정보 설정
+            currentData = {
+                tournamentName: tournamentName,
+                teamA: { name: teamAName, points: 0, timeouts: [false, false] },
+                teamB: { name: teamBName, points: 0, timeouts: [false, false] },
+                setScore: [0, 0],
+                servingTeam: null,
+                currentSet: 1,
+                isPaused: false,
+                courtSwapped: false,
+            };
+
+            localStorage.setItem('volleyballScoreData', JSON.stringify(currentData));
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'volleyballScoreData',
+                newValue: JSON.stringify(currentData)
+            }));
+
+            updateDisplayOnly();
+            closeSetupModal();
+            showStatus('대회 정보가 설정되고 전체가 초기화되었습니다.', 'success');
+        }
+
+        // 모달 외부 클릭 시 닫기
+        window.onclick = function(event) {
+            const setupModal = document.getElementById('setupModal');
+            const editModal = document.getElementById('editModal');
+            if (event.target === setupModal) {
+                closeSetupModal();
+            } else if (event.target === editModal) {
+                closeEditModal();
+            }
+        }
+
+        // 수정 모달 관련 함수들
+        let currentEditType = null;
+
+        function openEditModal(type, label, currentValue) {
+            currentEditType = type;
+            document.getElementById('editModalTitle').textContent = `${label} 수정`;
+            document.getElementById('editModalLabel').textContent = `${label}:`;
+            document.getElementById('editModalInput').value = currentValue;
+            document.getElementById('editModal').style.display = 'block';
+            
+            // 입력 필드에 포커스
+            setTimeout(() => {
+                const input = document.getElementById('editModalInput');
+                input.focus();
+                input.select();
+                
+                // Enter 키 이벤트 리스너 추가
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        saveEdit();
+                    }
+                });
+            }, 100);
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            currentEditType = null;
+        }
+
+        function saveEdit() {
+            const newValue = document.getElementById('editModalInput').value.trim();
+            
+            if (!newValue) {
+                alert('수정할 내용을 입력해주세요.');
+                return;
+            }
+
+            // 데이터 업데이트
+            if (currentEditType === 'tournament') {
+                currentData.tournamentName = newValue;
+            } else if (currentEditType === 'teamA') {
+                currentData.teamA.name = newValue;
+            } else if (currentEditType === 'teamB') {
+                currentData.teamB.name = newValue;
+            }
+
+            // 데이터 저장 및 동기화
+            localStorage.setItem('volleyballScoreData', JSON.stringify(currentData));
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'volleyballScoreData',
+                newValue: JSON.stringify(currentData)
+            }));
+
+            // 화면 업데이트
+            updateDisplayOnly();
+            closeEditModal();
+            
+            let label = '항목';
+            if (currentEditType === 'tournament') {
+                label = '대회명';
+            } else if (currentEditType === 'teamA') {
+                label = '홈팀명';
+            } else if (currentEditType === 'teamB') {
+                label = '어웨이팀명';
+            }
+            showStatus(`${label}이 수정되었습니다.`, 'success');
+        }
+
+
+        // 수정 모달 이벤트 리스너 설정
+        function setupInlineEditListeners() {
+            // 기존 이벤트 리스너 제거
+            document.removeEventListener('click', handleEditClick);
+            
+            // 이벤트 위임으로 클릭 이벤트 처리
+            document.addEventListener('click', handleEditClick);
+        }
+        
+        function handleEditClick(event) {
+            const target = event.target;
+            
+            if (target.id === 'current-tournament') {
+                openEditModal('tournament', '대회 이름', currentData.tournamentName);
+            } else if (target.id === 'current-team-a') {
+                // 코트체인지 상태에 따라 실제 팀 결정
+                if (currentData.courtSwapped) {
+                    // 코트체인지된 상태: 화면 왼쪽 = 실제 팀B
+                    openEditModal('teamB', '어웨이팀 이름', currentData.teamB.name);
+                } else {
+                    // 일반 상태: 화면 왼쪽 = 실제 팀A
+                    openEditModal('teamA', '홈팀 이름', currentData.teamA.name);
+                }
+            } else if (target.id === 'current-team-b') {
+                // 코트체인지 상태에 따라 실제 팀 결정
+                if (currentData.courtSwapped) {
+                    // 코트체인지된 상태: 화면 오른쪽 = 실제 팀A
+                    openEditModal('teamA', '홈팀 이름', currentData.teamA.name);
+                } else {
+                    // 일반 상태: 화면 오른쪽 = 실제 팀B
+                    openEditModal('teamB', '어웨이팀 이름', currentData.teamB.name);
+                }
+            }
+        }
+
+
+
+
+        // 디스플레이만 업데이트 (입력 필드 제외)
+        function updateDisplayOnly() {
+            // 코트 체인지 상태에 따라 팀 위치 결정
+            const leftTeam = currentData.courtSwapped ? currentData.teamB : currentData.teamA;
+            const rightTeam = currentData.courtSwapped ? currentData.teamA : currentData.teamB;
+            const leftPoints = currentData.courtSwapped ? currentData.teamB.points : currentData.teamA.points;
+            const rightPoints = currentData.courtSwapped ? currentData.teamA.points : currentData.teamB.points;
+            const leftTimeouts = currentData.courtSwapped ? currentData.teamB.timeouts : currentData.teamA.timeouts;
+            const rightTimeouts = currentData.courtSwapped ? currentData.teamA.timeouts : currentData.teamB.timeouts;
+            
+            document.getElementById('current-team-a').textContent = leftTeam.name;
+            document.getElementById('current-team-b').textContent = rightTeam.name;
+            document.getElementById('current-tournament').textContent = currentData.tournamentName;
+            
+            const scoreAElement = document.getElementById('current-score-a');
+            const scoreBElement = document.getElementById('current-score-b');
+            const setScoreElement = document.getElementById('current-set-score');
+            const serveElement = document.getElementById('current-serve');
+            
+            if (scoreAElement) scoreAElement.textContent = leftPoints;
+            if (scoreBElement) scoreBElement.textContent = rightPoints;
+            if (setScoreElement) setScoreElement.textContent = `${currentData.setScore[0]} - ${currentData.setScore[1]}`;
+            
+            // 서브 표시 (서브권이 있을 때만)
+            if (serveElement) {
+                if (currentData.servingTeam) {
+                    const servingTeamName = currentData.servingTeam === 'A' ? currentData.teamA.name : currentData.teamB.name;
+                    serveElement.textContent = `서브: ${servingTeamName}`;
+                } else {
+                    serveElement.textContent = '서브: -';
+                }
+            }
+            
+            // 타임아웃 표시 업데이트 (코트 체인지 상태 반영)
+            updateTimeoutIndicators('A', leftTimeouts);
+            updateTimeoutIndicators('B', rightTimeouts);
+            updateControlTimeoutIndicators('A', currentData.teamA.timeouts);
+            updateControlTimeoutIndicators('B', currentData.teamB.timeouts);
+            
+            // 세트 정보 업데이트
+            
+            // 세트 점수 표시 업데이트 (요소가 존재할 때만)
+            const teamASetScore = document.getElementById('team-a-set-score');
+            const teamBSetScore = document.getElementById('team-b-set-score');
+            if (teamASetScore) {
+                teamASetScore.textContent = currentData.setScore[0];
+            }
+            if (teamBSetScore) {
+                teamBSetScore.textContent = currentData.setScore[1];
+            }
+            
+            
+            // 버튼 텍스트 업데이트
+            updateButtonTexts();
+            
+            // 클릭 이벤트 리스너 추가
+            setupInlineEditListeners();
+        }
+
+        // 점수 업데이트
+        function updateScore(team, change) {
+            if (team === 'A') {
+                currentData.teamA.points = Math.max(0, currentData.teamA.points + change);
+            } else {
+                currentData.teamB.points = Math.max(0, currentData.teamB.points + change);
+            }
+
+            // 득점한 경우 자동으로 서브권 변경
+            if (change > 0) {
+                currentData.servingTeam = team;
+                const teamName = team === 'A' ? currentData.teamA.name : currentData.teamB.name;
+            }
+
+            localStorage.setItem('volleyballScoreData', JSON.stringify(currentData));
+            // Storage 이벤트 수동 발생
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'volleyballScoreData',
+                newValue: JSON.stringify(currentData)
+            }));
+            updateDisplayOnly();
+            const teamName = team === 'A' ? currentData.teamA.name : currentData.teamB.name;
+            showStatus(`${teamName} 점수가 ${change > 0 ? '+' : ''}${change}로 변경되었습니다.`, 'success');
+        }
+
+        // 타임아웃 토글
+        function toggleTimeout(team) {
+            // team은 화면상의 위치 (A=왼쪽, B=오른쪽)
+            // 코트체인지 상태에 따라 실제 팀 결정
+            let actualTeam = team;
+            if (currentData.courtSwapped) {
+                actualTeam = team === 'A' ? 'B' : 'A';
+            }
+            
+            const timeouts = actualTeam === 'A' ? currentData.teamA.timeouts : currentData.teamB.timeouts;
+            const usedCount = timeouts.filter(used => used).length;
+            
+            if (usedCount < 2) {
+                timeouts[usedCount] = true;
+                const teamName = actualTeam === 'A' ? currentData.teamA.name : currentData.teamB.name;
+                showStatus(`${teamName} 타임아웃 ${usedCount + 1} 사용`, 'success');
+            } else {
+                timeouts.fill(false);
+                const teamName = actualTeam === 'A' ? currentData.teamA.name : currentData.teamB.name;
+                showStatus(`${teamName} 타임아웃 리셋`, 'success');
+            }
+
+            localStorage.setItem('volleyballScoreData', JSON.stringify(currentData));
+            // Storage 이벤트 수동 발생
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'volleyballScoreData',
+                newValue: JSON.stringify(currentData)
+            }));
+            updateDisplayOnly();
+        }
+
+
+        // 전체 리셋
+        function resetScore() {
+            if (confirm('모든 점수를 리셋하시겠습니까?')) {
+                currentData.teamA.points = 0;
+                currentData.teamB.points = 0;
+                currentData.teamA.timeouts = [false, false];
+                currentData.teamB.timeouts = [false, false];
+                currentData.setScore = [0, 0];
+                currentData.servingTeam = null;
+
+                localStorage.setItem('volleyballScoreData', JSON.stringify(currentData));
+                // Storage 이벤트 수동 발생
+                window.dispatchEvent(new StorageEvent('storage', {
+                    key: 'volleyballScoreData',
+                    newValue: JSON.stringify(currentData)
+                }));
+                updateDisplayOnly();
+                showStatus('모든 점수가 리셋되었습니다.', 'success');
+            }
+        }
+
+        // 타임아웃 리셋
+
+        // 상태 메시지 표시
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+
